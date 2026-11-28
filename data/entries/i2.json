@@ -1,0 +1,21 @@
+{
+ "affiliate_url": null,
+ "checked_at": "2026-11-29T01:13:47.142229+09:00",
+ "deadline": "2026-12-27T23:59:00+09:00",
+ "deadline_label": "期間",
+ "deadline_source": "自動読み取り",
+ "id": "i2",
+ "issue": 2,
+ "kind": "懸賞",
+ "name": "サンタクロースからのプレゼント当たる",
+ "period_end": null,
+ "prize": "PayPayポイントや豪華賞品",
+ "published_at": "2026-11-29T01:18:11.940848+09:00",
+ "reward": "",
+ "summary": "対象のコーラを買って、ラベルのコードを読むだけ。PayPayポイントが当たる",
+ "tags": [
+  "購入が条件"
+ ],
+ "url": "https://www.coca-cola.com/jp/ja/brands/coca-cola/campaign/2026winter",
+ "winners": 11155
+}
