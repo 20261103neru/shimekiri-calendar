@@ -29,6 +29,10 @@ def prize(text: str) -> str:
         m = re.search(r"抽選で[\d,]+\s*名様?に\s*([^\n、。!]{2,30}?)\s*を?\s*プレゼント", line)
         if m:
             return m.group(1).strip(" 「」『』")
+        # 「抽選で100名様にQUOカードが当たる」「…がその場で当たります」
+        m = re.search(r"抽選で\s*(?:合計|計|総勢)?\s*[\d,]+\s*名様?に\s*([^\n、。!]{2,30}?)\s*が\s*(?:その場で|毎日|毎週)?\s*当た", line)
+        if m:
+            return m.group(1).strip(" 「」『』")
     return ""
 
 

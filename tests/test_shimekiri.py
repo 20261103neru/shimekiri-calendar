@@ -265,3 +265,33 @@ class TestRealPageFixes(unittest.TestCase):
              "前へ 三井ショッピングパークポイントLINE公式アカウント友だちプレゼントキャンペーン")
         self.assertNotIn("LINE友だち追加", hints.tags(t))
         self.assertIn("LINE友だち追加", hints.tags("応募方法：公式LINEを友だち追加して、アンケートに回答"))
+
+
+class TestAfterDateNotes(unittest.TestCase):
+    """「応募終了以降(12月28日～)は別キャンペーン」のような注意書きを締切と取り違えない"""
+    PAGE = ("キャンペーン期間\n"
+            "2026年10月26日(月)～2026年12月27日(日)23:59\n"
+            "※応募終了以降(2026年12月28日～)に対象製品をご購入いただいた場合は別キャンペーンへの受付・抽選となります。\n"
+            "※応募終了以降(2026年12月28日（月）～)に対象製品をご購入いただいた場合は別キャンペーンへの受付・抽選となります。\n"
+            "抽選で11,155名様にPayPayポイントや豪華賞品がその場で当たります。")
+
+    def test_deadline_ignores_after_end_note(self):
+        now = J("2026-11-29T01:00+09:00")
+        ws = find_windows(self.PAGE, now)
+        self.assertFalse(any(w["end"].startswith("2026-12-28") for w in ws), ws)
+        dl, _ = pick_deadline(ws, now)
+        self.assertEqual(dl["end"], "2026-12-27T23:59:00+09:00")
+
+    def test_start_dates_are_not_deadlines(self):
+        now = J("2026-11-29T01:00+09:00")
+        for line in ("応募受付終了後、12月28日以降に抽選します",
+                     "締切後の12月28日(月)から別キャンペーンになります",
+                     "応募終了以後（2026年12月28日）のご購入は対象外"):
+            self.assertEqual(find_windows(line, now), [], line)
+        # ふつうの締切は今まで通り読める
+        dl, _ = pick_deadline(find_windows("応募締切：2026年12月20日(日)23:59", now), now)
+        self.assertEqual(dl["end"], "2026-12-20T23:59:00+09:00")
+
+    def test_prize_atarimasu(self):
+        self.assertEqual(hints.prize(self.PAGE), "PayPayポイントや豪華賞品")
+        self.assertEqual(hints.prize("抽選で100名様にQUOカード500円分が当たる!"), "QUOカード500円分")

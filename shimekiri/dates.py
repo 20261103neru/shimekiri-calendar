@@ -136,8 +136,11 @@ def find_windows(text: str, ref: datetime) -> list[dict]:
             if any(a <= m.start() < b for a, b in used):
                 continue
             prefix, suffix = line[: m.start()], line[m.end():]
+            # 「12月28日～」「12月28日以降」「終了以降(12月28日)」は“始まり”の日付なので締切にしない
+            if re.match(r"\s*\)?\s*(?:~|〜|から|以降|以後)", suffix) or re.search(r"(?:以降|以後)\s*\(?\s*$", prefix):
+                continue
             is_end = (prefix.rstrip().endswith(("~", "〜")) or suffix.lstrip().startswith("まで")
-                      or re.search(r"締切|締め切り|〆切|終了", prefix[-16:]))
+                      or re.search(r"締切|締め切り|〆切|終了(?!以降|以後|後)", prefix[-16:]))
             if not is_end:
                 continue
             e = _make(m.groupdict(), "s", refd, (23, 59))
